@@ -21,3 +21,13 @@
   * *Soluzione:* L'utilizzo di un operatore di fallback (`|| 'Sede da definire'`) all'interno del ciclo di generazione delle card ha risolto il problema in modo pulito ed efficiente.
   * *Problema:* Allineare correttamente i nuovi pulsanti e i pallini di paginazione sotto le immagini dei luoghi in `info.html`.
   * *Soluzione:* L'utilizzo di un contenitore flessibile (`display: flex` con `justify-content: space-between` e `align-items: center`) ha permesso di posizionare i pulsanti ai lati e i pallini ridotti esattamente al centro.
+
+  ## Sessione 2 — Dati da Foglio Google e Notizie da Torino
+
+* **Obiettivo:** collegare `programma.html` alle schede `eventi` e `sedi` pubblicate come CSV da un Foglio Google tramite Papa Parse, e aggiungere la sezione facoltativa *Notizie da Torino* nella Home (`index.html`).
+* **Attività svolte:**
+  * Preparazione dei dati per le schede `sedi` (3 sedi) ed `eventi` (6 eventi) nel Foglio Google e pubblicazione in formato CSV.
+  * Aggiornamento di `programma.html` con Papa Parse da CDN, gestione degli `id` e `sede_id` come stringhe, fallback «Sede da definire» e stati di caricamento/nessun evento/errore.
+  * Creazione della scheda `notizie` con formula sul feed RSS di ANSA Piemonte, pubblicazione CSV e aggiunta del riquadro *Notizie da Torino* in `index.html` con stile aggiornato in `style.css`.
+  * Esecuzione delle prove di verifica su Live Preview (cambio nome sede, `sede_id` inesistente, assenza eventi, errore URL CSV eventi e notizie, controllo responsive e meteo).
+* **File aggiornati:** `programma.html`, `index.html`, `style.css`, `dati/SCHEMA.md`, `progettazione/resoconto-ai.md`.

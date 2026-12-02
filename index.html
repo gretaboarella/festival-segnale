@@ -11,6 +11,49 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
+
+  <style>
+    .notizie-box {
+      padding: 1.5rem;
+      border: 2px solid var(--colore-bordo);
+      border-radius: 0.75rem;
+      background: var(--colore-sfondo-card);
+    }
+
+    .notizie-lista {
+      list-style: none;
+      padding: 0;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .notizie-lista li {
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--colore-sfondo-secondario);
+    }
+
+    .notizie-lista li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .notizia-data {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: bold;
+      color: var(--colore-primario);
+      margin-bottom: 0.2rem;
+    }
+
+    .notizia-titolo {
+      font-weight: bold;
+    }
+
+    .notizie-fonte {
+      margin: 0;
+      font-size: 0.875rem;
+      color: #5C554E;
+    }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -50,8 +93,121 @@
       </ul>
       <p class="reading-text">Festival, sedi ed eventi sono inventati per questa esercitazione. Non rappresentano un evento reale.</p>
     </section>
+
+    <section class="content-section" aria-labelledby="titolo-notizie">
+      <h2 id="titolo-notizie">Notizie da Torino</h2>
+      <div class="notizie-box">
+        <p id="stato-notizie" class="reading-text" aria-live="polite" style="margin: 0 0 1rem;">Caricamento delle notizie in corso...</p>
+        <ul id="lista-notizie" class="notizie-lista" hidden></ul>
+        <p class="notizie-fonte">Notizie dal feed RSS di ANSA Piemonte. I contenuti appartengono ad ANSA.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer"><div class="container"><p>Segnale · Progetto didattico · Festival immaginario</p></div></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script>
+    const URL_CSV_NOTIZIE = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTEofiAHazA1k42SDujXBgFxKJG9N4MWZaMDHOEwP7YBncaDTVGGZXCwFVmO0MTrN0jeX5Tm-3Dqg48/pub?gid=304725378&single=true&output=csv';
+
+    function formattaDataItaliano(valoreData) {
+      const testo = String(valoreData || '').trim();
+      if (!testo) {
+        return '';
+      }
+
+      const dataParsata = new Date(testo);
+      if (Number.isNaN(dataParsata.getTime())) {
+        return testo;
+      }
+
+      const haOrario = /\d{1,2}:\d{2}/.test(testo) || testo.includes('T');
+      const opzioni = haOrario
+        ? { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+        : { day: 'numeric', month: 'long', year: 'numeric' };
+
+      return new Intl.DateTimeFormat('it-IT', opzioni).format(dataParsata);
+    }
+
+    function scaricaNotizieCsv(url) {
+      return new Promise((resolve, reject) => {
+        if (typeof Papa === 'undefined') {
+          reject(new Error('Libreria Papa Parse non caricata.'));
+          return;
+        }
+
+        Papa.parse(url, {
+          download: true,
+          header: true,
+          skipEmptyLines: true,
+          complete: (risultato) => {
+            if (risultato.errors && risultato.errors.length > 0 && (!risultato.data || risultato.data.length === 0)) {
+              reject(new Error(risultato.errors[0].message || 'Errore nella lettura del CSV notizie.'));
+              return;
+            }
+            resolve(risultato.data || []);
+          },
+          error: (errore) => {
+            reject(errore || new Error('Impossibile scaricare il CSV delle notizie.'));
+          }
+        });
+      });
+    }
+
+    async function caricaNotizie() {
+      const statoEl = document.getElementById('stato-notizie');
+      const listaEl = document.getElementById('lista-notizie');
+
+      try {
+        const righe = await scaricaNotizieCsv(URL_CSV_NOTIZIE);
+        const notizie = righe
+          .filter((riga) => String(riga.titolo || '').trim() !== '' && String(riga.link || '').trim() !== '')
+          .slice(0, 5);
+
+        if (notizie.length === 0) {
+          statoEl.textContent = 'Al momento non ci sono notizie disponibili.';
+          listaEl.hidden = true;
+          return;
+        }
+
+        listaEl.innerHTML = '';
+
+        notizie.forEach((notizia) => {
+          const titolo = String(notizia.titolo || '').trim();
+          const link = String(notizia.link || '').trim();
+          const dataFormattata = formattaDataItaliano(notizia.data);
+
+          const item = document.createElement('li');
+
+          if (dataFormattata) {
+            const spanData = document.createElement('span');
+            spanData.className = 'notizia-data';
+            spanData.textContent = dataFormattata;
+            item.appendChild(spanData);
+          }
+
+          const anc = document.createElement('a');
+          anc.className = 'notizia-titolo';
+          anc.href = link;
+          anc.target = '_blank';
+          anc.rel = 'noopener';
+          anc.textContent = titolo;
+          item.appendChild(anc);
+
+          listaEl.appendChild(item);
+        });
+
+        statoEl.hidden = true;
+        listaEl.hidden = false;
+      } catch (errore) {
+        console.error('Errore nel caricamento delle notizie:', errore);
+        listaEl.hidden = true;
+        statoEl.hidden = false;
+        statoEl.textContent = 'Non è stato possibile caricare le notizie da Torino in questo momento.';
+      }
+    }
+
+    caricaNotizie();
+  </script>
 </body>
 </html>

@@ -45,7 +45,7 @@ a:focus-visible {
   margin: 0 auto;
 }
 
-/* Intestazione sticky e layout flessibile per brand e menu (sotto i 600px) */
+/* Intestazione sticky: dimensioni originali e in riga per default */
 .site-header {
   padding: 1.25rem 0;
   border-bottom: 4px solid var(--colore-primario);
@@ -57,9 +57,10 @@ a:focus-visible {
 
 .site-header .container {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
 }
 
 .brand {
@@ -78,12 +79,13 @@ a:focus-visible {
   font-weight: normal;
 }
 
-/* Menu di base (sotto i 600px): in colonna */
+/* Menu in riga accanto al brand */
 nav {
   margin-top: 0;
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  flex-direction: row;
+  align-items: center;
+  gap: 1.5rem;
 }
 
 nav a {
@@ -205,6 +207,53 @@ h3 {
   margin-bottom: 0;
 }
 
+/* Sezione Notizie da Torino nella Home */
+.notizie-box {
+  padding: 1.5rem;
+  border: 2px solid var(--colore-bordo);
+  border-radius: 0.75rem;
+  background: var(--colore-sfondo-card);
+}
+
+.notizie-lista {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 1.25rem;
+}
+
+.notizie-lista li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--colore-sfondo-secondario);
+}
+
+.notizie-lista li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.notizia-data {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: bold;
+  color: var(--colore-primario);
+  margin-bottom: 0.2rem;
+}
+
+.notizia-titolo {
+  font-weight: bold;
+  color: var(--colore-testo);
+}
+
+.notizia-titolo:hover {
+  color: var(--colore-primario);
+}
+
+.notizie-fonte {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #5C554E;
+}
+
 .site-footer {
   padding: 1.25rem 0;
   border-top: 2px solid var(--colore-bordo);
@@ -225,25 +274,17 @@ h3 {
   top: 1rem;
 }
 
-/* Da 600px in su: brand a sinistra e menu in riga a destra sulla stessa linea */
-@media (min-width: 600px) {
+/* Comportamento per schermi molto stretti (sotto i 360px) */
+@media (max-width: 360px) {
   .site-header .container {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
   }
+}
 
-  nav {
-    flex-direction: row;
-    align-items: center;
-    gap: 1.5rem;
-    margin-top: 0;
-  }
-
-  nav a {
-    margin-right: 0;
-  }
-
+/* Griglie responsive per le card degli eventi */
+@media (min-width: 600px) {
   .event-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
